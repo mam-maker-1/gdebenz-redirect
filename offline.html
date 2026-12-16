@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нет соединения — {{ app_name }}</title>
+    <!--
+        Страница намеренно не наследует base.html: она должна безупречно
+        выглядеть и без единого внешнего запроса (Bootstrap/шрифты/иконки
+        с CDN недоступны офлайн). Все стили — инлайн, ноль зависимостей.
+    -->
+    <style>
+        :root { color-scheme: light; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: #F7F7F5; color: #16161D;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            padding: 24px; text-align: center;
+        }
+        .card { max-width: 420px; }
+        .pump {
+            width: 96px; height: 96px; margin: 0 auto 24px; border-radius: 22px;
+            background: #4F46E5; display: flex; align-items: center; justify-content: center;
+        }
+        .pump svg { width: 52px; height: 52px; }
+        h1 { font-size: 1.4rem; margin: 0 0 12px; }
+        p { color: #55566B; line-height: 1.5; margin: 0 0 24px; }
+        button {
+            border: none; border-radius: 10px; padding: 12px 28px; font-size: 1rem; font-weight: 600;
+            background: #4F46E5; color: #fff; cursor: pointer;
+        }
+        button:active { transform: scale(.98); }
+        .hint { margin-top: 16px; font-size: .85rem; color: #55566B; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="pump">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 21h9M6 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6M16 8l2.5 2.5A1.5 1.5 0 0 1 19 11.5V17a1.5 1.5 0 0 0 3 0v-6"
+                      stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <h1>Нет соединения с сетью</h1>
+        <p>Похоже, вы в дороге без связи. Как только соединение появится — актуальные заправки, цены и наличие топлива снова загрузятся.</p>
+        <button onclick="location.reload()">Повторить попытку</button>
+        <div class="hint" id="autoHint">Страница обновится автоматически, когда вернётся сеть</div>
+    </div>
+    <script>
+        window.addEventListener("online", () => location.reload());
+    </script>
+</body>
+</html>
