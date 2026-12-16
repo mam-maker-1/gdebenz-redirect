@@ -8,7 +8,9 @@
   <title>Где Бенз? — Проверка подключения</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -22,7 +24,11 @@
       font-family: Arial, sans-serif;
     }
 
-    .loader { text-align: center; }
+    .loader {
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+    }
 
     .loader-icon {
       width: 42px;
@@ -34,11 +40,60 @@
       animation: spin 0.8s linear infinite;
     }
 
-    h1 { margin: 0 0 8px; font-size: 24px; }
-    p { margin: 0; color: #777; font-size: 14px; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0;
+      color: #777;
+      font-size: 14px;
+    }
+
+    .notice {
+      display: none;
+      max-width: 340px;
+      margin: 22px auto 0;
+      padding: 14px 16px;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 14px;
+      line-height: 1.5;
+      animation: appear 0.25s ease;
+    }
+
+    .notice.show {
+      display: block;
+    }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-icon {
+        animation: none;
+      }
+
+      .notice {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -46,26 +101,45 @@
 <body>
   <main class="loader">
     <div class="loader-icon"></div>
+
     <h1>Где Бенз?</h1>
-    <p>Проверяем подключение к серверу...</p>
+
+    <p id="statusText">
+      Проверяем подключение к серверу...
+    </p>
+
+    <div
+      class="notice"
+      id="serverNotice"
+      role="alert"
+      aria-live="polite"
+    >
+      Похоже сервер сейчас недоступен. Попробуйте позже, пожалуйста!
+    </div>
   </main>
 
   <script>
     const SERVER_URL = "https://gde-benz-individual-project.tunn3l.sh";
     const HEALTH_URL = `${SERVER_URL}/api/health`;
 
-    const OFFLINE_PAGE = "./offline.html";
     const CHECK_INTERVAL = 3000;
     const REQUEST_TIMEOUT = 4000;
+    const MAX_FAILED_ATTEMPTS = 3;
 
     let checking = false;
     let timer = null;
+    let failedAttempts = 0;
+
+    const notice = document.getElementById("serverNotice");
+    const statusText = document.getElementById("statusText");
 
     async function checkServer() {
       if (checking) return;
+
       checking = true;
 
       const controller = new AbortController();
+
       const timeout = setTimeout(
         () => controller.abort(),
         REQUEST_TIMEOUT
@@ -82,11 +156,26 @@
           throw new Error(`HTTP ${response.status}`);
         }
 
+        failedAttempts = 0;
+        notice.classList.remove("show");
+
+        statusText.textContent = "Соединение установлено!";
+
         window.location.replace(SERVER_URL);
         return;
 
       } catch (error) {
-        console.warn("Сервер пока недоступен:", error);
+        failedAttempts++;
+
+        console.warn(
+          "Сервер пока недоступен:",
+          error
+        );
+
+        if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+          notice.classList.add("show");
+          statusText.textContent = "Ожидаем восстановления соединения...";
+        }
 
       } finally {
         clearTimeout(timeout);
