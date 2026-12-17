@@ -4,23 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f7f2">
-    <meta name="description" content="Где Бенз? — удобный поиск автозаправочных станций.">
-    <title>Где Бенз? — Добро пожаловать</title>
+    <meta name="theme-color" content="#111827">
+    <title>Где Бенз? — Подключение</title>
 
     <style>
-        :root {
-            --bg: #f5f7f2;
-            --surface: #ffffff;
-            --text: #20291f;
-            --muted: #7d887b;
-            --green: #347b4b;
-            --green-dark: #28623b;
-            --green-light: #e9f3e9;
-            --border: #e8ece5;
-            --shadow: 0 24px 70px rgba(39, 66, 43, .09);
-        }
-
         * {
             box-sizing: border-box;
         }
@@ -28,395 +15,127 @@
         body {
             margin: 0;
             min-height: 100vh;
-            padding: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background:
-                radial-gradient(circle at 10% 10%, #e6f0e3 0, transparent 35%),
-                radial-gradient(circle at 90% 90%, #e9efe2 0, transparent 35%),
-                var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-                         Roboto, Arial, sans-serif;
+            padding: 20px;
+            background: #111827;
+            color: #f9fafb;
+            font-family: Arial, sans-serif;
         }
 
-        .page {
+        .container {
             width: 100%;
-            max-width: 460px;
-            animation: appear .7s ease both;
-        }
-
-        .card {
-            position: relative;
-            overflow: hidden;
-            padding: 38px 30px 30px;
-            background: var(--surface);
-            border: 1px solid rgba(255,255,255,.8);
-            border-radius: 30px;
-            box-shadow: var(--shadow);
+            max-width: 420px;
+            padding: 32px 24px;
             text-align: center;
-        }
-
-        .decoration {
-            position: absolute;
-            width: 210px;
-            height: 210px;
-            top: -125px;
-            right: -85px;
-            border-radius: 50%;
-            background: #eff6ec;
-            pointer-events: none;
-        }
-
-        .logo {
-            position: relative;
-            width: 76px;
-            height: 76px;
-            margin: 0 auto 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 24px;
-            background: var(--green-light);
-            color: var(--green);
-        }
-
-        .logo svg {
-            width: 43px;
-            height: 43px;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 20px;
         }
 
         h1 {
-            margin: 0;
-            font-size: 31px;
-            font-weight: 750;
-            letter-spacing: -1.2px;
+            margin: 0 0 12px;
+            font-size: 28px;
         }
 
-        .subtitle {
-            max-width: 310px;
-            margin: 12px auto 27px;
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1.65;
+        .description {
+            color: #9ca3af;
+            line-height: 1.5;
+            margin-bottom: 24px;
         }
 
-        .status-card {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 16px;
-            margin-bottom: 22px;
-            border: 1px solid var(--border);
-            border-radius: 17px;
-            background: #fbfcfa;
-            text-align: left;
+        .status {
+            margin: 20px 0;
+            padding: 14px;
+            border-radius: 12px;
+            background: #374151;
+            color: #fbbf24;
         }
 
-        .status-icon {
-            width: 40px;
-            height: 40px;
-            flex: 0 0 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 13px;
-            background: #f0f2ed;
-            color: #879183;
+        .status.success {
+            background: #064e3b;
+            color: #6ee7b7;
         }
 
-        .status-icon svg {
-            width: 21px;
-            height: 21px;
+        .status.error {
+            background: #7f1d1d;
+            color: #fecaca;
         }
 
-        .status-text {
-            min-width: 0;
-            flex: 1;
-        }
-
-        .status-title {
-            margin-bottom: 4px;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .status-description {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        .status-card.online {
-            border-color: #dcebdc;
-            background: #fbfefb;
-        }
-
-        .status-card.online .status-icon {
-            color: var(--green);
-            background: var(--green-light);
-        }
-
-        .status-card.offline {
-            border-color: #f2e3c9;
-        }
-
-        .status-card.offline .status-icon {
-            color: #b77932;
-            background: #fff3df;
-        }
-
-        .spinner {
-            width: 17px;
-            height: 17px;
-            border: 2px solid #dce5d8;
-            border-top-color: var(--green);
-            border-radius: 50%;
-            animation: spin .8s linear infinite;
-        }
-
-        .button {
+        button {
             width: 100%;
-            min-height: 56px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 15px 20px;
-            border: 0;
-            border-radius: 16px;
-            background: var(--green);
+            padding: 15px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #2563eb;
             color: white;
-            font-size: 16px;
-            font-weight: 700;
-            text-decoration: none;
+            font-size: 17px;
+            font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(52,123,75,.2);
-            transition: background .2s, transform .2s, box-shadow .2s;
-            -webkit-tap-highlight-color: transparent;
         }
 
-        .button:hover {
-            background: var(--green-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 11px 24px rgba(52,123,75,.25);
-        }
-
-        .button:active {
-            transform: scale(.98);
-        }
-
-        .button svg {
-            width: 19px;
-            height: 19px;
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         .hint {
-            min-height: 34px;
-            margin: 14px 0 0;
-            color: var(--muted);
-            font-size: 12px;
+            margin-top: 18px;
+            color: #9ca3af;
+            font-size: 13px;
             line-height: 1.5;
-        }
-
-        .divider {
-            height: 1px;
-            margin: 25px 0 20px;
-            background: var(--border);
-        }
-
-        .footer {
-            color: #a0a99e;
-            font-size: 11px;
-            line-height: 1.6;
-        }
-
-        .footer strong {
-            color: #778473;
-            font-weight: 600;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes appear {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @media (max-width: 420px) {
-            body {
-                padding: 17px;
-            }
-
-            .card {
-                padding: 32px 22px 25px;
-                border-radius: 25px;
-            }
-
-            h1 {
-                font-size: 28px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: .01ms !important;
-                transition-duration: .01ms !important;
-            }
         }
     </style>
 </head>
 
 <body>
-    <main class="page">
-        <section class="card">
-            <div class="decoration"></div>
+    <main class="container">
+        <h1>Где Бенз?</h1>
 
-            <div class="logo" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none">
-                    <path d="M9 36V15.5C9 13 11 11 13.5 11H28C30.5 11 32.5 13 32.5 15.5V36"
-                          stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M13 36H29M15 18H26V26H15V18Z"
-                          stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M32.5 18H36L39 22V31C39 33 37.5 34 36 34H32.5"
-                          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M36 12V17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="16" cy="37" r="3" fill="currentColor"/>
-                    <circle cx="27" cy="37" r="3" fill="currentColor"/>
-                </svg>
-            </div>
+        <p class="description">
+            Подключаемся к серверу приложения.
+        </p>
 
-            <h1>Где Бенз?</h1>
+        <div id="status" class="status">
+            Проверяем соединение...
+        </div>
 
-            <p class="subtitle">
-                Всё для удобного поиска заправок —
-                в одном месте. Хорошей дороги!
-            </p>
+        <button id="loginButton">
+    		Вход
+	</button>
 
-            <div class="status-card" id="statusCard" role="status" aria-live="polite">
-                <div class="status-icon" id="statusIcon">
-                    <div class="spinner"></div>
-                </div>
-
-                <div class="status-text">
-                    <div class="status-title" id="statusTitle">
-                        Проверяем соединение
-                    </div>
-                    <div class="status-description" id="statusDescription">
-                        Устанавливаем связь с сервером.
-                    </div>
-                </div>
-            </div>
-
-            <a class="button" id="openButton"
-               href="https://gde-benz-individual-project.tunn3l.sh/">
-                Открыть приложение
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M5 12H19M12 5L19 12L12 19"
-                          stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </a>
-
-            <p class="hint" id="hint">
-                Вы можете открыть приложение вручную в любой момент.
-            </p>
-
-            <div class="divider"></div>
-
-            <div class="footer">
-                <strong>Где Бенз?</strong><br>
-                Найди заправку. Продолжай путь.
-            </div>
-        </section>
+        <p class="hint" id="hint">
+            Проверка соединения выполняется автоматически.
+        </p>
     </main>
 
     <script>
         const SERVER_URL =
-            "https://gde-benz-individual-project.tunn3l.sh/";
+            "https://gde-benz-individual-project.tunn3l.sh";
 
-        const HEALTH_URL = SERVER_URL + "api/health";
+        const HEALTH_URL = SERVER_URL + "/api/health";
 
-        const statusCard = document.getElementById("statusCard");
-        const statusIcon = document.getElementById("statusIcon");
-        const statusTitle = document.getElementById("statusTitle");
-        const statusDescription =
-            document.getElementById("statusDescription");
-        const hint = document.getElementById("hint");
-        const openButton = document.getElementById("openButton");
+        const statusElement = document.getElementById("status");
+        const loginButton = document.getElementById("loginButton");
+        const hintElement = document.getElementById("hint");
 
-        openButton.href = SERVER_URL;
+        let isServerAvailable = false;
+        let isChecking = false;
+        let failures = 0;
 
-        let checking = false;
-        let redirectStarted = false;
-        let checkTimer = null;
-
-        function showStatus(type, title, description) {
-            statusCard.className = "status-card " + type;
-            statusTitle.textContent = title;
-            statusDescription.textContent = description;
-
-            if (type === "online") {
-                statusIcon.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M5 12.5L10 17L19 7"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>`;
-            } else if (type === "offline") {
-                statusIcon.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M12 8V13M12 17H12.01"
-                              stroke="currentColor" stroke-width="2"
-                              stroke-linecap="round"/>
-                        <path d="M10.3 4.9L2.8 18A2 2 0 004.5 21H19.5A2 2 0 0021.2 18L13.7 4.9A2 2 0 0010.3 4.9Z"
-                              stroke="currentColor" stroke-width="2"
-                              stroke-linejoin="round"/>
-                    </svg>`;
-            } else {
-                statusIcon.innerHTML = '<div class="spinner"></div>';
-            }
-        }
-
-        function enterApplication() {
-            if (redirectStarted) return;
-
-            redirectStarted = true;
-
-            if (checkTimer) {
-                clearInterval(checkTimer);
-            }
-
-            showStatus(
-                "online",
-                "Открываем приложение",
-                "Соединение установлено. Добро пожаловать!"
-            );
-
+        loginButton.addEventListener("click", () => {
             window.location.replace(SERVER_URL);
-        }
-
-        openButton.addEventListener("click", (event) => {
-            event.preventDefault();
-            enterApplication();
         });
 
         async function checkConnection() {
-            if (checking || redirectStarted) return;
+            if (isChecking) return;
 
-            checking = true;
+            isChecking = true;
 
             const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 5000);
+            const timeout = setTimeout(() => controller.abort(), 4000);
 
             try {
                 const response = await fetch(
@@ -429,40 +148,46 @@
                 );
 
                 if (!response.ok) {
-                    throw new Error("Server unavailable");
+                    throw new Error("Server error");
                 }
 
-                showStatus(
-                    "online",
-                    "Соединение установлено",
-                    "Сервер доступен. Сейчас откроем приложение."
-                );
+                failures = 0;
+                isServerAvailable = true;
 
-                hint.textContent = "Автоматический вход через секунду...";
+                statusElement.textContent =
+                    "Соединение установлено!";
 
-                // Небольшая пауза, чтобы пользователь увидел статус.
-                checkTimer = setTimeout(() => {
-                    enterApplication();
-                }, 1500);
+                statusElement.className = "status success";
+
+                
+
+                hintElement.textContent =
+                    "Можете войти в приложение, нажав кнопку выше.";
 
             } catch (error) {
-                showStatus(
-                    "offline",
-                    "Пока нет связи с сервером",
-                    "Проверим подключение ещё раз через несколько секунд."
-                );
+                failures++;
+                isServerAvailable = false;
 
-                hint.textContent =
-                    "Вы можете попробовать войти вручную или дождаться подключения.";
+                statusElement.className = "status error";
+
+                statusElement.textContent =
+                    "Не удалось подключиться к серверу.";
+
+                
+
+                hintElement.textContent =
+                    failures >= 3
+                    ? "Сервер пока недоступен. Продолжаем проверку..."
+                    : "Повторная проверка через 3 секунды.";
 
             } finally {
                 clearTimeout(timeout);
-                checking = false;
+                isChecking = false;
             }
         }
 
         checkConnection();
-        checkTimer = setInterval(checkConnection, 5000);
+        setInterval(checkConnection, 3000);
     </script>
 </body>
 </html>
