@@ -102,7 +102,7 @@
             Проверяем соединение...
         </div>
 
-        <button id="loginButton" disabled>
+        <button id="loginButton">
             Вход
         </button>
 
@@ -159,7 +159,7 @@
 
                 statusElement.className = "status success";
 
-                loginButton.disabled = false;
+                
 
                 hintElement.textContent =
                     "Можете войти в приложение, нажав кнопку выше.";
@@ -173,7 +173,7 @@
                 statusElement.textContent =
                     "Не удалось подключиться к серверу.";
 
-                loginButton.disabled = true;
+                
 
                 hintElement.textContent =
                     failures >= 3
