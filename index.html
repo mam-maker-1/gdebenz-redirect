@@ -6,11 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f7f2">
     <meta name="description" content="Где Бенз? — удобный поиск автозаправочных станций.">
-
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-
     <title>Где Бенз? — Добро пожаловать</title>
 
     <style>
@@ -153,23 +148,23 @@
             line-height: 1.4;
         }
 
-        .status-card.online .status-icon {
-            color: var(--green);
-            background: var(--green-light);
-        }
-
         .status-card.online {
             border-color: #dcebdc;
             background: #fbfefb;
         }
 
-        .status-card.offline .status-icon {
-            color: #b77932;
-            background: #fff3df;
+        .status-card.online .status-icon {
+            color: var(--green);
+            background: var(--green-light);
         }
 
         .status-card.offline {
             border-color: #f2e3c9;
+        }
+
+        .status-card.offline .status-icon {
+            color: #b77932;
+            background: #fff3df;
         }
 
         .spinner {
@@ -317,16 +312,14 @@
                         Проверяем соединение
                     </div>
                     <div class="status-description" id="statusDescription">
-                        Подождите немного, устанавливаем связь с сервером.
+                        Устанавливаем связь с сервером.
                     </div>
                 </div>
             </div>
 
-            <a class="button"
-               id="openButton"
+            <a class="button" id="openButton"
                href="https://gde-benz-individual-project.tunn3l.sh/">
                 Открыть приложение
-
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M5 12H19M12 5L19 12L12 19"
                           stroke="currentColor" stroke-width="2"
@@ -335,7 +328,7 @@
             </a>
 
             <p class="hint" id="hint">
-                Вы можете открыть приложение в любой момент.
+                Вы можете открыть приложение вручную в любой момент.
             </p>
 
             <div class="divider"></div>
@@ -361,10 +354,11 @@
         const hint = document.getElementById("hint");
         const openButton = document.getElementById("openButton");
 
-        // Ссылка всегда ведёт прямо на основной проект.
         openButton.href = SERVER_URL;
 
         let checking = false;
+        let redirectStarted = false;
+        let checkTimer = null;
 
         function showStatus(type, title, description) {
             statusCard.className = "status-card " + type;
@@ -378,7 +372,6 @@
                               stroke="currentColor" stroke-width="2.5"
                               stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>`;
-                hint.textContent = "Всё готово. Можно отправляться!";
             } else if (type === "offline") {
                 statusIcon.innerHTML = `
                     <svg viewBox="0 0 24 24" fill="none">
@@ -389,17 +382,36 @@
                               stroke="currentColor" stroke-width="2"
                               stroke-linejoin="round"/>
                     </svg>`;
-                hint.textContent =
-                    "Можно попробовать открыть приложение ещё раз.";
             } else {
                 statusIcon.innerHTML = '<div class="spinner"></div>';
-                hint.textContent =
-                    "Вы можете открыть приложение в любой момент.";
             }
         }
 
+        function enterApplication() {
+            if (redirectStarted) return;
+
+            redirectStarted = true;
+
+            if (checkTimer) {
+                clearInterval(checkTimer);
+            }
+
+            showStatus(
+                "online",
+                "Открываем приложение",
+                "Соединение установлено. Добро пожаловать!"
+            );
+
+            window.location.replace(SERVER_URL);
+        }
+
+        openButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            enterApplication();
+        });
+
         async function checkConnection() {
-            if (checking) return;
+            if (checking || redirectStarted) return;
 
             checking = true;
 
@@ -423,8 +435,15 @@
                 showStatus(
                     "online",
                     "Соединение установлено",
-                    "Сервер доступен. Приложение готово к работе."
+                    "Сервер доступен. Сейчас откроем приложение."
                 );
+
+                hint.textContent = "Автоматический вход через секунду...";
+
+                // Небольшая пауза, чтобы пользователь увидел статус.
+                checkTimer = setTimeout(() => {
+                    enterApplication();
+                }, 1500);
 
             } catch (error) {
                 showStatus(
@@ -433,6 +452,9 @@
                     "Проверим подключение ещё раз через несколько секунд."
                 );
 
+                hint.textContent =
+                    "Вы можете попробовать войти вручную или дождаться подключения.";
+
             } finally {
                 clearTimeout(timeout);
                 checking = false;
@@ -440,7 +462,7 @@
         }
 
         checkConnection();
-        setInterval(checkConnection, 5000);
+        checkTimer = setInterval(checkConnection, 5000);
     </script>
 </body>
 </html>
