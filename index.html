@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,9 +7,7 @@
     <title>Где Бенз? — Подключение</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -34,16 +31,9 @@
             border-radius: 20px;
         }
 
-        h1 {
-            margin: 0 0 12px;
-            font-size: 28px;
-        }
+        h1 { margin: 0 0 12px; font-size: 28px; }
 
-        .description {
-            color: #9ca3af;
-            line-height: 1.5;
-            margin-bottom: 24px;
-        }
+        .description { color: #9ca3af; line-height: 1.5; margin: 0 0 24px; }
 
         .status {
             margin: 20px 0;
@@ -52,16 +42,17 @@
             background: #374151;
             color: #fbbf24;
         }
+        .status.success { background: #064e3b; color: #6ee7b7; }
+        .status.error   { background: #7f1d1d; color: #fecaca; }
 
-        .status.success {
-            background: #064e3b;
-            color: #6ee7b7;
+        .spinner {
+            width: 28px; height: 28px; margin: 0 auto 8px;
+            border: 3px solid #374151; border-top-color: #6ee7b7;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
         }
-
-        .status.error {
-            background: #7f1d1d;
-            color: #fecaca;
-        }
+        .spinner[hidden] { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         button {
             width: 100%;
@@ -70,124 +61,190 @@
             border: none;
             border-radius: 12px;
             background: #2563eb;
-            color: white;
+            color: #fff;
             font-size: 17px;
             font-weight: bold;
             cursor: pointer;
         }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        button:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .hint {
-            margin-top: 18px;
-            color: #9ca3af;
-            font-size: 13px;
-            line-height: 1.5;
-        }
+        .hint { margin: 18px 0 0; color: #9ca3af; font-size: 13px; line-height: 1.5; }
     </style>
 </head>
 
 <body>
     <main class="container">
         <h1>Где Бенз?</h1>
+        <p class="description">Подключаемся к серверу приложения.</p>
 
-        <p class="description">
-            Подключаемся к серверу приложения.
-        </p>
+        <div id="status" class="status" role="status" aria-live="polite">Проверяем соединение...</div>
+        <div id="spinner" class="spinner" hidden></div>
 
-        <div id="status" class="status">
-            Проверяем соединение...
-        </div>
+        <button id="loginButton" type="button" disabled>Вход</button>
 
-        <button id="loginButton">
-    		Вход
-	</button>
-
-        <p class="hint" id="hint">
-            Проверка соединения выполняется автоматически.
-        </p>
+        <p class="hint" id="hint">Проверка соединения выполняется автоматически.</p>
+        <noscript><p class="hint">Для работы требуется JavaScript.</p></noscript>
     </main>
 
     <script>
-        const SERVER_URL =
-            "https://gde-benz-individual-project.tunn3l.sh";
+    (() => {
+        "use strict";
 
-        const HEALTH_URL = SERVER_URL + "/api/health";
+        // Запасной адрес на случай, если config.json не загрузился.
+        // Основной список адресов лежит в config.json — меняйте его, а не этот файл.
+        const FALLBACK_SERVERS = ["https://gde-benz-individual-project.tunn3l.sh"];
 
-        const statusElement = document.getElementById("status");
-        const loginButton = document.getElementById("loginButton");
-        const hintElement = document.getElementById("hint");
+        const CONFIG_TIMEOUT_MS = 3000;   // загрузка config.json
+        const CHECK_TIMEOUT_MS  = 5000;   // проверка одного сервера
+        const RETRY_MS          = 3000;   // пауза между раундами проверки
+        const OPEN_DELAY_MS     = 400;    // дать странице перерисоваться перед переходом
+        const OPEN_WATCHDOG_MS  = 20000;  // если сайт так и не открылся — показать подсказку
 
-        let isServerAvailable = false;
-        let isChecking = false;
+        const statusEl  = document.getElementById("status");
+        const spinnerEl = document.getElementById("spinner");
+        const buttonEl  = document.getElementById("loginButton");
+        const hintEl    = document.getElementById("hint");
+
+        let servers = FALLBACK_SERVERS.slice();
+        let readyServer = null;
         let failures = 0;
+        let retryTimer = null;
+        let watchdogTimer = null;
+        let busy = false;      // идёт раунд проверки
+        let opening = false;   // уже начали переход на сайт
 
-        loginButton.addEventListener("click", () => {
-            window.location.replace(SERVER_URL);
-        });
+        function setStatus(kind, text) {
+            statusEl.className = "status" + (kind ? " " + kind : "");
+            statusEl.textContent = text;
+        }
 
-        async function checkConnection() {
-            if (isChecking) return;
+        function normalize(list) {
+            return (Array.isArray(list) ? list : [])
+                .filter((u) => typeof u === "string" && /^https:\/\//i.test(u.trim()))
+                .map((u) => u.trim().replace(/\/+$/, ""));
+        }
 
-            isChecking = true;
-
+        async function fetchWithTimeout(url, ms) {
             const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 4000);
-
+            const timer = setTimeout(() => controller.abort(), ms);
             try {
-                const response = await fetch(
-                    HEALTH_URL + "?t=" + Date.now(),
-                    {
-                        method: "GET",
-                        cache: "no-store",
-                        signal: controller.signal
-                    }
-                );
-
-                if (!response.ok) {
-                    throw new Error("Server error");
-                }
-
-                failures = 0;
-                isServerAvailable = true;
-
-                statusElement.textContent =
-                    "Соединение установлено!";
-
-                statusElement.className = "status success";
-
-                
-
-                hintElement.textContent =
-                    "Можете войти в приложение, нажав кнопку выше.";
-
-            } catch (error) {
-                failures++;
-                isServerAvailable = false;
-
-                statusElement.className = "status error";
-
-                statusElement.textContent =
-                    "Не удалось подключиться к серверу.";
-
-                
-
-                hintElement.textContent =
-                    failures >= 3
-                    ? "Сервер пока недоступен. Продолжаем проверку..."
-                    : "Повторная проверка через 3 секунды.";
-
+                return await fetch(url, {
+                    method: "GET",
+                    cache: "no-store",
+                    credentials: "omit",
+                    signal: controller.signal,
+                });
             } finally {
-                clearTimeout(timeout);
-                isChecking = false;
+                clearTimeout(timer);
             }
         }
 
-        checkConnection();
-        setInterval(checkConnection, 3000);
+        // Список адресов берём из config.json (всегда в обход кэша), чтобы смена
+        // домена доезжала до приложения сразу, а не через кэш GitHub Pages (~10 минут).
+        async function loadServers() {
+            try {
+                const res = await fetchWithTimeout("config.json?t=" + Date.now(), CONFIG_TIMEOUT_MS);
+                if (!res.ok) throw new Error("config " + res.status);
+                const data = await res.json();
+                const list = normalize(data.servers);
+                if (list.length) servers = list;
+            } catch (e) {
+                /* остаёмся на текущем списке / запасном адресе */
+            }
+        }
+
+        // Сервер считаем рабочим, только если /api/health вернул именно наш JSON.
+        // Простого response.ok мало: заглушка туннеля тоже отвечает 200.
+        async function probe(server) {
+            try {
+                const res = await fetchWithTimeout(server + "/api/health?t=" + Date.now(), CHECK_TIMEOUT_MS);
+                if (!res.ok) return false;
+                const data = await res.json();
+                return !!data && data.status === "ok";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function scheduleRetry(ms) {
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(tryConnect, ms);
+        }
+
+        async function tryConnect() {
+            if (busy || opening) return;
+            busy = true;
+            try {
+                // Раз в несколько неудач перечитываем config.json — вдруг домен уже сменили.
+                if (failures > 0 && failures % 3 === 0) await loadServers();
+
+                for (const server of servers) {
+                    if (await probe(server)) {
+                        failures = 0;
+                        readyServer = server;
+                        openApp(server);
+                        return;
+                    }
+                }
+
+                failures++;
+                readyServer = null;
+                buttonEl.disabled = true;
+                setStatus("error", "Не удалось подключиться к серверу.");
+                hintEl.textContent = failures >= 3
+                    ? "Сервер пока недоступен. Продолжаем проверку..."
+                    : "Повторная проверка через 3 секунды.";
+                scheduleRetry(RETRY_MS);
+            } finally {
+                busy = false;
+            }
+        }
+
+        function openApp(server) {
+            if (opening) return;
+            opening = true;
+            clearTimeout(retryTimer);
+
+            setStatus("success", "Соединение установлено! Открываем приложение...");
+            spinnerEl.hidden = false;
+            buttonEl.disabled = true;
+            hintEl.textContent = "Загрузка может занять несколько секунд.";
+
+            // Если сайт так и не открылся (медленная сеть), страница не должна
+            // выглядеть «зависшей» с мёртвой кнопкой — даём понятный выход.
+            clearTimeout(watchdogTimer);
+            watchdogTimer = setTimeout(() => {
+                opening = false;
+                spinnerEl.hidden = true;
+                setStatus("error", "Сайт открывается слишком долго.");
+                hintEl.textContent = "Проверьте интернет и нажмите «Вход», чтобы попробовать ещё раз.";
+                buttonEl.disabled = false;
+            }, OPEN_WATCHDOG_MS);
+
+            setTimeout(() => window.location.replace(server + "/"), OPEN_DELAY_MS);
+        }
+
+        buttonEl.addEventListener("click", () => {
+            if (opening) return;
+            if (readyServer) openApp(readyServer);
+            else { failures = 0; tryConnect(); }
+        });
+
+        // Возврат на страницу (кнопка «назад», восстановление из кэша) — начинаем заново.
+        window.addEventListener("pageshow", (e) => {
+            if (e.persisted) {
+                opening = false;
+                spinnerEl.hidden = true;
+                clearTimeout(watchdogTimer);
+                tryConnect();
+            }
+        });
+
+        // Сеть появилась — не ждём очередного таймера.
+        window.addEventListener("online", () => { if (!opening) scheduleRetry(200); });
+
+        loadServers().then(tryConnect);
+    })();
     </script>
 </body>
 </html>
